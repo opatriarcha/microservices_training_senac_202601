@@ -37,9 +37,18 @@ feign:
 resilience4j:
   circuitbreaker:
     instances:
+      # Used by Feign client fallback (getCourseWithStudent)
       student-service:
         slidingWindowSize: 10
         failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+      # Used by @CircuitBreaker on EnrollmentSaga.executeStudentVerification
+      studentVerification:
+        slidingWindowSize: 5
+        failureRateThreshold: 60
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 2
   retry:
     instances:
       studentService:

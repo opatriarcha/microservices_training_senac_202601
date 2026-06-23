@@ -40,3 +40,13 @@ resilience4j:
       student-service:
         slidingWindowSize: 10
         failureRateThreshold: 50
+  retry:
+    instances:
+      studentService:
+        # Retry up to 3 times before giving up
+        max-attempts: 3
+        # Wait 500 ms between attempts
+        wait-duration: 500ms
+        retry-exceptions:
+          - java.lang.RuntimeException
+          - feign.FeignException

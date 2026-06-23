@@ -10,7 +10,8 @@
       "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud status)",
       "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud diff)",
       "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud add .claude/settings.local.json config-repo)",
-      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud commit -m ' *)"
+      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud commit -m ' *)",
+      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud add .gitignore)"
     ]
   }
 }

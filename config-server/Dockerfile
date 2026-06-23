@@ -12,7 +12,7 @@ RUN mvn dependency:go-offline -pl config-server -am -q
 COPY config-server/src /build/config-server/src
 RUN mvn package -pl config-server -am -DskipTests -q
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /build/config-server/target/config-server-1.0.0-SNAPSHOT.jar app.jar
 # Copy config-repo into the image so Config Server can read it

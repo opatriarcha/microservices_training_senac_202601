@@ -10,7 +10,7 @@ RUN mvn dependency:go-offline -pl eureka-server -am -q
 COPY eureka-server/src /build/eureka-server/src
 RUN mvn package -pl eureka-server -am -DskipTests -q
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /build/eureka-server/target/eureka-server-1.0.0-SNAPSHOT.jar app.jar
 EXPOSE 8761

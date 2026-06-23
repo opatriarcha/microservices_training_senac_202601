@@ -10,7 +10,7 @@ RUN mvn dependency:go-offline -pl api-gateway -am -q
 COPY api-gateway/src /build/api-gateway/src
 RUN mvn package -pl api-gateway -am -DskipTests -q
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /build/api-gateway/target/api-gateway-1.0.0-SNAPSHOT.jar app.jar
 EXPOSE 8080

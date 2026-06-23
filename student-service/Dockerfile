@@ -10,7 +10,7 @@ RUN mvn dependency:go-offline -pl student-service -am -q
 COPY student-service/src /build/student-service/src
 RUN mvn package -pl student-service -am -DskipTests -q
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /build/student-service/target/student-service-1.0.0-SNAPSHOT.jar app.jar
 EXPOSE 8081

@@ -5,7 +5,12 @@
       "Bash(mvn test *)",
       "Bash(chmod +x /Users/orlando.patriarcha/Desktop/spring-cloud/start-all.sh /Users/orlando.patriarcha/Desktop/spring-cloud/stop-all.sh)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(git commit -m 'fix: replace eclipse-temurin alpine with jammy for ARM64 support *)",
+      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud status)",
+      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud diff)",
+      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud add .claude/settings.local.json config-repo)",
+      "Bash(git -C /Users/orlando.patriarcha/Desktop/spring-cloud commit -m ' *)"
     ]
   }
 }

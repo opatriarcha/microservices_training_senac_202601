@@ -13,3 +13,7 @@ eureka:
     fetch-registry: false
   server:
     wait-time-in-ms-when-sync-empty: 0
+    # Disable self-preservation: in dev, few instances cause renewals to
+    # drop below the 85% threshold and trigger the EMERGENCY banner.
+    enable-self-preservation: false
+    renewal-percent-threshold: 0.49

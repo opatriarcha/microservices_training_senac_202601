@@ -23,6 +23,12 @@ spring:
             - Path=/api/courses/**
           filters:
             - StripPrefix=1
+        - id: enrollment-service
+          uri: lb://course-service
+          predicates:
+            - Path=/api/enrollments/**
+          filters:
+            - StripPrefix=1
 
 eureka:
   client:

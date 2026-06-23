@@ -249,6 +249,73 @@ GET    /api/courses/queries/{id}       get course by id (query side)
 POST   /api/enrollments        start enrollment saga
 ```
 
+### Payloads and Response Shapes
+
+#### Student
+```jsonc
+// POST /api/students — request
+{ "name": "Alice", "email": "alice@example.com", "age": 22 }
+
+// response (201 Created)
+{ "id": 1, "name": "Alice", "email": "alice@example.com", "age": 22 }
+```
+
+#### Course (standard)
+```jsonc
+// POST /api/courses — request
+// studentId is stored as a local FK (no DB join to student-service)
+{ "title": "Spring Cloud", "description": "Microservices patterns", "studentId": 1 }
+
+// response (201 Created)
+{ "id": 1, "title": "Spring Cloud", "description": "Microservices patterns", "studentId": 1 }
+```
+
+#### Course (CQRS command side)
+```jsonc
+// POST /api/courses/commands — request (same shape as standard)
+{ "title": "Spring Cloud", "description": "Microservices patterns", "studentId": 1 }
+
+// PUT /api/courses/commands/{id} — request
+{ "title": "Updated Title", "description": "Updated desc", "studentId": 2 }
+```
+
+#### Course with student (Feign cross-service call)
+```jsonc
+// GET /api/courses/{id}/student — response
+// Returns the course + live student data fetched via Feign from student-service.
+// If student-service is down, @Retry retries 3 times then returns the fallback below.
+{
+  "course": {
+    "id": 1, "title": "Spring Cloud", "description": "Microservices patterns", "studentId": 1
+  },
+  "student": {
+    "id": 1, "name": "Alice", "email": "alice@example.com", "age": 22
+  }
+}
+
+// Fallback response (when student-service is unreachable after all retries)
+{
+  "course": { ... },
+  "student": { "id": 1, "name": "Unavailable", "email": "N/A", "age": 0 }
+}
+```
+
+#### Enrollment (Saga)
+```jsonc
+// POST /api/enrollments — request
+{ "studentId": 1, "courseId": 1 }
+
+// response (201 Created) — status reflects saga outcome
+// Happy path: student-service responded OK
+{ "id": 1, "studentId": 1, "courseId": 1, "status": "COMPLETED" }
+
+// Compensated: student-service was unreachable (circuit breaker fallback)
+{ "id": 1, "studentId": 1, "courseId": 1, "status": "COMPENSATED" }
+
+// Error: course does not exist → 400 Bad Request
+{ "error": "Course not found: 999" }
+```
+
 ### Example Requests
 ```bash
 # Create a student
@@ -256,18 +323,26 @@ curl -X POST http://localhost:8080/api/students \
   -H "Content-Type: application/json" \
   -d '{"name":"Alice","email":"alice@example.com","age":22}'
 
+# Create a course (standard endpoint)
+curl -X POST http://localhost:8080/api/courses \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Spring Cloud","description":"Microservices patterns","studentId":1}'
+
 # Create a course (CQRS command side)
 curl -X POST http://localhost:8080/api/courses/commands \
   -H "Content-Type: application/json" \
   -d '{"title":"Spring Cloud","description":"Microservices patterns","studentId":1}'
 
-# Enroll student in course (triggers saga)
+# List all courses (CQRS query side)
+curl http://localhost:8080/api/courses/queries
+
+# Get course with live student data (Feign + Retry + fallback)
+curl http://localhost:8080/api/courses/1/student
+
+# Enroll student in course (triggers saga → COMPLETED or COMPENSATED)
 curl -X POST http://localhost:8080/api/enrollments \
   -H "Content-Type: application/json" \
   -d '{"studentId":1,"courseId":1}'
-
-# Get course with student info (Feign + Retry + CB fallback)
-curl http://localhost:8080/api/courses/1/student
 ```
 
 ---
